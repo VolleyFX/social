@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VolleyFX post tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF1F5; --surface:#FFFFFF; --text:#12151A; --muted:#58616D; --line:#D3D9E0;
+  --accent:#0268B3;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0E1116; --surface:#171B21; --text:#EEF1F5; --muted:#9AA3AE; --line:#2B313A;
+    --accent:#4C9BE0;
+    color-scheme: dark;
+  }
+}
+html{box-sizing:border-box}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Barlow','Helvetica Neue',Arial,sans-serif;font-size:1rem;line-height:1.45}
+.wrap{max-width:760px;margin:0 auto;padding:3rem 1.25rem 4rem}
+h1{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:3rem;line-height:1;margin:0}
+.intro{margin:.75rem 0 2rem;color:var(--muted);max-width:55ch}
+.tools{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.tools li{border-bottom:1px solid var(--line)}
+.tools a{display:block;padding:1.25rem .25rem;color:inherit;text-decoration:none}
+.tools a:hover .name,.tools a:focus-visible .name{color:var(--accent);text-decoration:underline}
+.tools a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.name{display:block;font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:600;font-size:1.6rem;line-height:1.1}
+.desc{display:block;margin-top:.3rem;color:var(--muted);max-width:55ch}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>VolleyFX post tools</h1>
+  <p class="intro">Pick a tool, fill in the details, and download an image that’s ready to post.</p>
+  <ul class="tools">
+    <li>
+      <a href="schedule-post.html">
+        <span class="name">Player schedule post</span>
+        <span class="desc">Choose a team, add a player’s name and photo, and download a 1080 × 1350 Instagram image.</span>
+      </a>
+    </li>
+  </ul>
+</div>
+</body>
+</html>

@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VolleyFX schedule post maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF1F5; --surface:#FFFFFF; --text:#12151A; --muted:#58616D; --line:#D3D9E0;
+  --accent:#0268B3; --accent-text:#FFFFFF; --field:#FFFFFF; --error:#B42318;
+  color-scheme: light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1116; --surface:#171B21; --text:#EEF1F5; --muted:#9AA3AE; --line:#2B313A;
+    --accent:#4C9BE0; --accent-text:#0B0C0F; --field:#0F1318; --error:#F97066;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1116; --surface:#171B21; --text:#EEF1F5; --muted:#9AA3AE; --line:#2B313A;
+  --accent:#4C9BE0; --accent-text:#0B0C0F; --field:#0F1318; --error:#F97066;
+  color-scheme: dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Barlow','Helvetica Neue',Arial,sans-serif;font-size:1rem;line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto;padding:2rem 1.25rem 3rem}
+header h1{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:2.25rem;line-height:1;margin:0}
+header p{margin:.5rem 0 0;color:var(--muted);max-width:60ch}
+header p.back{margin:0 0 .75rem;font-size:.9rem}
+header p.back a{color:var(--accent)}
+.layout{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:2rem;margin-top:1.75rem;align-items:start}
+@media (max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1.25rem}
+.field{display:flex;flex-direction:column;gap:.35rem;margin-bottom:1rem}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+label,.label{font-weight:600;font-size:.9rem}
+.hint{font-size:.85rem;color:var(--muted);margin:0}
+select,input[type=text],input[type=email],textarea{font:inherit;color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:6px;padding:.6rem .7rem;min-height:44px;width:100%}
+textarea{min-height:220px;font-size:.9rem;line-height:1.5;resize:vertical}
+select:focus-visible,input:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible,.file-btn:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:32px}
+.file-row{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.file-btn{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 1rem;border:1px solid var(--line);border-radius:6px;font-weight:600;cursor:pointer;background:var(--field)}
+.file-btn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.file-name{font-size:.9rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
+.adjust{margin-top:.75rem;display:none}
+.adjust.on{display:block}
+details{border-top:1px solid var(--line);margin-top:1.25rem;padding-top:1rem}
+summary{font-weight:600;cursor:pointer;min-height:32px}
+.primary{display:inline-flex;justify-content:center;align-items:center;width:100%;min-height:52px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-text);font:inherit;font-weight:600;font-size:1.05rem;cursor:pointer;margin-top:1.25rem}
+.primary:disabled{opacity:.6;cursor:default}
+.status{min-height:1.5em;margin:.6rem 0 0;font-size:.9rem;color:var(--muted)}
+.status.err{color:var(--error)}
+.preview{position:sticky;top:calc(1rem + env(safe-area-inset-top,0px))}
+@media (max-width:860px){.preview{position:static}}
+.preview canvas{display:block;width:100%;max-width:560px;height:auto;border-radius:6px;touch-action:none;cursor:grab;background:#0B0C0F}
+.preview canvas.dragging{cursor:grabbing}
+.preview .hint{margin-top:.6rem;max-width:560px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<p class="back"><a href="index.html">All post tools</a></p>
+<h1>VolleyFX schedule post</h1>
+<p>Choose your team, fill in the player’s details, add a photo, and download a 1080 × 1350 PNG ready for Instagram.</p>
+</header>
+<div class="layout">
+<form class="panel" id="form" autocomplete="off" onsubmit="return false">
+<div class="field">
+<label for="name">Player name</label>
+<input type="text" id="name" placeholder="First Last">
+</div>
+<div class="row2">
+<div class="field">
+<label for="cls">Class</label>
+<input type="text" id="cls" placeholder="2029" inputmode="numeric" maxlength="4">
+</div>
+<div class="field">
+<label for="team">Team</label>
+<select id="team"><option value="">Choose team</option></select>
+</div>
+</div>
+<div class="row2">
+<div class="field" id="pos-field">
+<label for="pos">Position</label>
+<select id="pos">
+<option value="">Choose</option>
+<option>OH</option><option>MB</option><option>OPP</option><option>S</option>
+<option>L / DS</option>
+<option>OH / DS</option><option>S / OPP</option><option>MB / OPP</option>
+<option value="__other">Other…</option>
+</select>
+<input type="text" id="pos-other" placeholder="Type position" aria-label="Other position" style="display:none;margin-top:.4rem">
+</div>
+<div class="field">
+<label for="num">Jersey number</label>
+<input type="text" id="num" placeholder="10" inputmode="numeric">
+</div>
+</div>
+<div class="field">
+<label for="email">Email or recruiting link <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+<input type="email" id="email" placeholder="name@example.com">
+</div>
+<div class="field">
+<span class="label" id="photo-label">Photo</span>
+<div class="file-row">
+<label class="file-btn"><span id="photo-btn-text">Choose photo</span><input type="file" id="photo" accept="image/*" aria-labelledby="photo-label"></label>
+<span class="file-name" id="file-name">No photo yet</span>
+</div>
+<div class="adjust" id="adjust">
+<p class="hint">Drag the photo in the preview to frame it, or use these.</p>
+<div class="field" style="margin:.5rem 0 0"><label for="zoom">Zoom</label><input type="range" id="zoom" min="1" max="3" step="0.01" value="1"></div>
+<div class="field" style="margin:0"><label for="fx">Left / right</label><input type="range" id="fx" min="0" max="1" step="0.005" value="0.5"></div>
+<div class="field" style="margin:0"><label for="fy">Up / down</label><input type="range" id="fy" min="0" max="1" step="0.005" value="0.5"></div>
+</div>
+</div>
+<details>
+<summary>Edit schedule</summary>
+<p class="hint" style="margin:.5rem 0">Choosing a team loads its schedule. Fix anything here if a tournament changes. One tournament per line: date | event | location | optional note</p>
+<label for="schedule" class="label" style="position:absolute;left:-9999px">Schedule</label>
+<textarea id="schedule" spellcheck="false"></textarea>
+</details>
+<button type="button" class="primary" id="download">Download PNG</button>
+<p class="status" id="status" role="status" aria-live="polite"></p>
+<p class="hint" id="team-note"></p>
+</form>
+<div class="preview">
+<canvas id="post" width="1080" height="1350" aria-label="Preview of the schedule post" role="img"></canvas>
+<p class="hint" id="preview-hint">Preview updates as you type.</p>
+</div>
+</div>
+</div>
+<script>
+(function(){
+const LOGO_SRC = "data:image/png;base64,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";
+const TEAMS = [
+  {"team": "18-1 Magic", "group": "Girls", "schedule": ["DEC 5–6 | Top Series Winter | Albany, NY", "JAN 2–3 | NETS | Buffalo, NY", "JAN 23–24 | Hocus Pocus Wk 1 | Rochester, NY", "JAN 29–31 | Music City 18s Qualifier | New Orleans, LA", "FEB 20–21 | Winter Challenge Wk 1 | Rochester, NY", "MAR 7 | WEVA Bid Qualifier | Buffalo, NY | If qualified", "APR 3–4 | MAPL York | York, PA", "APR 9–11 | JVA 18U National Championship | Louisville, KY", "APR 17 | WEVA Regional Championships | Brockport, NY", "MAY 7–9 | USAV 18s GJNC | Minneapolis, MN | If qualified"]},
+  {"team": "18-2 Mystery", "group": "Girls", "schedule": ["JAN 2–3 | NETS | Buffalo, NY", "JAN 23–24 | Hocus Pocus I | Rochester, NY", "FEB 13–15 | Battle of Ohio Valley | Sandusky, OH", "FEB 20–21 | Winter Challenge I | Rochester, NY", "MAR 7 | WEVA Bid Qualifier | Buffalo, NY | If qualified", "MAR 20 | March Madness | Rochester, NY", "APR 9–11 | JVA 18U National Championship | Louisville, KY", "APR 17 | WEVA Regional Championships | Brockport, NY", "MAY 7–9 | USAV 18s GJNC | Minneapolis, MN | If qualified", "MAY 29–31 | East Coast Championships | Pittsburgh, PA"]},
+  {"team": "17-1 Rapture", "group": "Girls", "schedule": ["DEC 5–6 | Top Series Winter | Albany, NY", "JAN 2–3 | NETS | Buffalo, NY", "JAN 23–24 | Hocus Pocus Wk 1 | Rochester, NY", "FEB 20–21 | Winter Challenge Wk 1 | Rochester, NY", "MAR 19–21 | Sunshine Classic Qualifier | Orlando, FL", "TBA | WEVA Bid Qualifier | Buffalo, NY | If qualified", "APR 9–11 | JVA World Challenge | Louisville, KY", "APR 17 | WEVA Regional Championships | Buffalo, NY", "MAY 29–31 | East Coast Championships | Pittsburgh, PA", "JULY | USAV GJNC | Las Vegas, NV | If qualified"]},
+  {"team": "17-2 Illusion", "group": "Girls", "schedule": ["JAN 2–3 | NETS | Buffalo, NY", "JAN 23–24 | Hocus Pocus I | Rochester, NY", "FEB 20–21 | Winter Challenge I | Rochester, NY", "MAR 7 | WEVA Bid Qualifier | Buffalo, NY | If qualified", "MAR 19–21 | Sunshine Classic Qualifier | Orlando, FL", "APR 17 | WEVA Regional Championship | Brockport, NY", "APR 24–25 | Battle by the Bay | Toledo, OH", "MAY 29–31 | East Coast Championship | Pittsburgh, PA"]},
+  {"team": "16-1 Mantra", "group": "Girls", "schedule": ["DEC 5–6 | AAU Top Series Winter | Albany, NY", "JAN 2–3 | NETS | Buffalo, NY", "JAN 23–24 | Hocus Pocus I | Rochester, NY", "FEB 20–21 | Winter Challenge I | Rochester, NY", "MAR 7 | WEVA Bid Qualifier | Buffalo, NY", "MAR 19–21 | Sunshine Classic Qualifier | Orlando, FL", "APR 9–11 | JVA World Challenge | Louisville, KY", "APR 18 | WEVA Regional Championships | Buffalo, NY", "MAY 29–31 | East Coast Championships | Pittsburgh, PA", "JULY | USAV GJNC | Las Vegas, NV | If qualified"]},
+  {"team": "16-2 Charm", "group": "Girls", "schedule": ["JAN 23–24 | Hocus Pocus I | Rochester, NY", "FEB 13–15 | Battle of Ohio Valley | Sandusky, OH", "FEB 20–21 | Winter Challenge I | Rochester, NY", "MAR 7 | WEVA Bid Qualifier | Buffalo, NY", "MAR 26–28 | Windy City Qualifier | Chicago, IL", "APR 18 | WEVA Regional Championship | Buffalo, NY", "APR 24–25 | Battle by the Bay | Toledo, OH", "MAY 2 | Lilac City Classic | Rochester, NY", "MAY 29–31 | East Coast Championships | Pittsburgh, PA"]},
+  {"team": "16-3 Mirage", "group": "Girls", "schedule": ["JAN 23–24 | Hocus Pocus I | Rochester, NY", "FEB 13–15 | Battle of Ohio Valley | Sandusky, OH", "FEB 20–21 | Winter Challenge I | Rochester, NY", "MAR 14 | WEVA Dig Fest | Rochester, NY", "MAR 21 | March Madness | Rochester, NY", "TBA | WEVA Regional Championships | Rochester/Buffalo", "APR 24–25 | Battle by the Bay | Toledo, OH", "MAY 2 | Lilac City Classic | Rochester, NY"]},
+  {"team": "15-1 Chant", "group": "Girls", "schedule": ["DEC 5–6 | Top Series Winter | Albany, NY", "JAN 2–3 | NETS | Buffalo, NY", "JAN 23–24 | Hocus Pocus I 16s | Rochester, NY", "FEB 20–21 | Winter Challenge I | Rochester, NY", "MAR 6 | WEVA Bid Qualifier | Buffalo, NY", "MAR 26–28 | Windy City Qualifier | Chicago, IL", "APR 9–11 | JVA World Challenge | Louisville, KY", "APR 18 | WEVA Regional Championships | Rochester, NY", "MAY 29–31 | East Coast Championship | Pittsburgh, PA", "JUN 27–30 | USAV GJNC | Las Vegas, NV | If qualified"]},
+  {"team": "15-2 Summon", "group": "Girls", "schedule": ["JAN 23–24 | Hocus Pocus I | Rochester, NY", "FEB 13–15 | Battle of Ohio Valley | Sandusky, OH", "FEB 27–28 | Winter Challenge | Rochester, NY", "MAR 6 | WEVA Bid Qualifier | Buffalo, NY | If qualified", "MAR 21 | March Madness | Rochester, NY", "TBA | WEVA Regional Championships | Rochester/Buffalo", "APR 24–25 | Battle by the Bay | Toledo, OH", "MAY 29–31 | East Coast Championship | Pittsburgh, PA", "TBD | 2-Day Travel Tournament | TBD"]},
+  {"team": "15-3 Galaxy", "group": "Girls", "schedule": ["JAN 23–24 | Hocus Pocus I | Rochester, NY", "FEB 13–15 | Battle of Ohio Valley | Sandusky, OH", "FEB 27–28 | Winter Challenge II | Rochester, NY", "MAR 21 | March Madness 16s | Rochester, NY", "TBA | WEVA Regional Championships | Rochester/Buffalo", "TBA | 1-Day Local Tournament | TBA", "APR 24–25 | Battle by the Bay | Toledo, OH", "MAY 2 | Lilac City Classic | Rochester, NY"]},
+  {"team": "14-1 Conjure", "group": "Girls", "schedule": ["JAN 23–24 | Hocus Pocus | Rochester, NY", "JAN 29–31 | Music City Qualifier | New Orleans, LA", "FEB 20–21 | Winter Challenge | Rochester, NY", "MAR 6 | WEVA Bid Qualifier | Rochester, NY | If qualified", "MAR 26–28 | Windy City Qualifier | Chicago, IL", "APR 18 | WEVA Regional Championships | Rochester, NY", "MAY 29–31 | East Coast Championship | Pittsburgh, PA", "JUN 27–30 | USAV GJNC | Las Vegas, NV | If qualified"]},
+  {"team": "14-2 Spell", "group": "Girls", "schedule": ["JAN 30–31 | Hocus Pocus II | Rochester, NY", "FEB 27–28 | Winter Challenge | Rochester, NY", "MAR | WEVA Dig Fest I | Rochester, NY", "MAR 20 | March Madness | Rochester, NY", "APR 18 | WEVA Regional Championships | Rochester/Buffalo", "APR 24–25 | Battle by the Bay | Toledo, OH", "MAY 29–31 | East Coast Championship | Pittsburgh, PA"]},
+  {"team": "14-3 Presto", "group": "Girls", "schedule": ["JAN 30–31 | Hocus Pocus II | Rochester, NY", "FEB 13–15 | Battle of Ohio Valley | Sandusky, OH", "FEB 27–28 | Winter Challenge II | Rochester, NY", "MAR 20 | March Madness 14s | Rochester, NY", "TBA | WEVA Regional Championships | Rochester/Buffalo", "APR 24–25 | Battle by the Bay | Toledo, OH", "MAY 2 | Lilac City Classic | Rochester, NY"]},
+  {"team": "13-1 Mystic", "group": "Girls", "schedule": ["JAN 30–31 | Hocus Pocus | Rochester, NY", "FEB 13–15 | Battle of Ohio | Sandusky, OH", "FEB 27–28 | Winter Challenge | Rochester, NY", "MAR 20 | March Madness | Rochester, NY", "APR 10 | WEVA Regional Championship | Buffalo, NY", "APR 24–25 | Battle by the Bay | Toledo, OH", "MAY 29–31 | East Coast Championship | Pittsburgh, PA"]},
+  {"team": "13-2 Luck", "group": "Girls", "schedule": ["JAN 30–31 | Hocus Pocus | Rochester, NY", "FEB 13–15 | Battle of Ohio | Sandusky, OH", "FEB 27–28 | Winter Challenge | Rochester, NY", "MAR 20 | March Madness | Rochester, NY", "APR 10 | WEVA Regional Championship | Buffalo, NY", "APR 24–25 | Battle by the Bay | Toledo, OH"]},
+  {"team": "13-3 Trick", "group": "Girls", "schedule": ["JAN 30–31 | Hocus Pocus | Rochester, NY", "FEB 13–15 | Battle of Ohio | Sandusky, OH", "FEB 27–28 | Winter Challenge | Rochester, NY", "MAR 13 | WEVA Dig Fest 1 | Rochester, NY", "MAR 20 | March Madness | Rochester, NY", "APR 4 | Finger Lakes Snow Melt (14s) | Ovid, NY", "APR 10 | WEVA Regional Championship | Buffalo, NY"]},
+  {"team": "12-1 Wish", "group": "Girls", "schedule": ["JAN 31 | Hocus Pocus I (12s) | Rochester, NY", "FEB 13–15 | Battle of Ohio (12s) | Sandusky, OH", "FEB 27–28 | Winter Challenge (13s) | Rochester, NY", "MAR 13 | WEVA Dig Fest 1 | Rochester, NY", "MAR 20 | March Madness (14s) | Rochester, NY", "APR 10 | WEVA Championship (12s) | Rochester, NY", "MAY 29–31 | East Coast Championship | Rochester, NY"]},
+  {"team": "12-2 Spirit", "group": "Girls", "schedule": ["JAN 31 | Hocus Pocus | Rochester, NY", "FEB 21 | TCP Shark Tank | Buffalo, NY", "FEB 28 | Winter Challenge | Rochester, NY", "MAR 21 | March Madness | Rochester, NY", "APR 3–4 | Syracuse Smash | Syracuse, NY", "APR 10 | WEVA Championship | Rochester, NY"]},
+  {"team": "12-3 Dream", "group": "Girls", "schedule": ["JAN 31 | Hocus Pocus | Rochester, NY", "FEB 21 | TCP Shark Tank | Buffalo, NY", "FEB 28 | Winter Challenge | Rochester, NY", "MAR 13 | WEVA Dig Fest | Rochester, NY", "MAR 21 | March Madness | Rochester, NY", "APR 10 | WEVA Championship | Rochester, NY"]},
+  {"team": "11-1 Imagine", "group": "Girls", "schedule": ["JAN 31 | Hocus Pocus | Rochester, NY", "FEB 21 | TCP Shark Tank | Buffalo, NY", "FEB 28 | Winter Challenge | Rochester, NY", "MAR 21 | March Madness | Rochester, NY", "APR 3–4 | Syracuse Smash | Syracuse, NY", "APR 10 | WEVA Championship | Rochester, NY"]},
+  {"team": "11-2 Inspire", "group": "Girls", "schedule": ["JAN 31 | Hocus Pocus | Rochester, NY", "FEB 21 | TCP Shark Tank | Buffalo, NY", "FEB 28 | Winter Challenge | Rochester, NY", "MAR 13 | WEVA Dig Fest | Rochester, NY", "MAR 21 | March Madness | Rochester, NY", "APR 10 | WEVA Championship | Rochester, NY"]},
+  {"team": "10-1 Wonder", "group": "Girls", "schedule": ["JAN | Scrimmage Night 1 | MSA", "JAN 31 | Hocus Pocus | Rochester, NY", "FEB | Scrimmage Night 2 | MSA", "FEB 28 | Winter Challenge | Rochester, NY", "MAR / APR | Scrimmage Night 3 | MSA"]},
+  {"team": "10-2 Belief", "group": "Girls", "schedule": ["JAN 18 | Hocus Pocus I | Rochester, NY", "FEB | Scrimmage Tournament | Rochester, NY", "MAR 1 | Winter Challenge II | Rochester, NY", "MAR | Scrimmage Tournament | Rochester, NY", "MAR 29 | March Madness 12s/16s | Rochester, NY"]},
+  {"team": "12-1 Havoc", "group": "Boys", "schedule": ["JAN 10 | LVC 12s Bash | Lockport, NY", "FEB 5–7 | Nike Boys Championship | Pittsburgh, PA", "FEB 14 | WEVA Festival | Rochester, NY", "FEB 21 | TCP Academy Shark Tank | Buffalo, NY", "MAR | TBA | TBA", "APR 11 | Boys Regional Championship | Buffalo, NY"]}
+];
+
+const W=1080,H=1350, ACCENT="#4C9BE0", GROUND="#0B0C0F", MUTED="#8E949C", SOFT="#B3B8BF", LINE="#2A2D34", ROWLINE="#1E2127";
+const COND="'Barlow Condensed', 'Arial Narrow', sans-serif", BODY="'Barlow', 'Helvetica Neue', Arial, sans-serif";
+const PX=620, PY=0, PW=460, PH=520;
+
+const $=id=>document.getElementById(id);
+const canvas=$("post"), ctx=canvas.getContext("2d");
+const ta=$("schedule");
+const teamSel=$("team");
+["Girls","Boys"].forEach(g=>{
+  const og=document.createElement("optgroup"); og.label=g+" teams";
+  TEAMS.forEach((t,i)=>{ if(t.group!==g)return;
+    const o=document.createElement("option"); o.value=String(i);
+    o.textContent=t.team+(g==="Boys"?" (Boys)":""); og.appendChild(o); });
+  teamSel.appendChild(og);
+});
+function currentTeam(){const i=teamSel.value;return i===""?null:TEAMS[+i];}
+teamSel.addEventListener("change",()=>{
+  const t=currentTeam();
+  ta.value=t?t.schedule.join("\n"):"";
+  const note=$("team-note");
+  if(t&&!t.schedule.length){note.textContent="This team’s schedule hasn’t been loaded yet. Open “Edit schedule” to type it in.";}
+  else note.textContent="";
+  syncPosition();
+  draw();
+});
+const posSel=$("pos"), posOther=$("pos-other");
+posSel.addEventListener("change",()=>{posOther.style.display=posSel.value==="__other"?"block":"none";if(posSel.value==="__other")posOther.focus();draw();});
+posOther.addEventListener("input",draw);
+function isYouth(){const t=currentTeam();if(!t)return false;const m=/^(\d+)/.exec(t.team);return !!m&&+m[1]<=12;}
+function positionText(){return posSel.value==="__other"?posOther.value.trim():posSel.value;}
+function syncPosition(){$("pos-field").style.display=isYouth()?"none":"";}
+
+const logo=new Image(); let logoReady=false;
+logo.onload=()=>{logoReady=true;draw();}; logo.src=LOGO_SRC;
+
+const photo={img:null,zoom:1,fx:.5,fy:.5};
+
+function font(weight,size,fam){return weight+" "+size+"px "+fam;}
+function spacedWidth(t,sp){let w=0;for(const ch of t)w+=ctx.measureText(ch).width;return w+sp*Math.max(0,[...t].length-1);}
+function spaced(t,x,y,sp,align){
+  const w=spacedWidth(t,sp); let cx= align==="right"? x-w : x;
+  for(const ch of t){ctx.fillText(ch,cx,y);cx+=ctx.measureText(ch).width+sp;}
+  return w;
+}
+function fit(t,weight,size,min,fam,maxW,spEm){
+  let s=size;
+  while(s>min){ctx.font=font(weight,s,fam); if(spacedWidth(t,(spEm||0)*s)<=maxW)break; s-=2;}
+  ctx.font=font(weight,s,fam); return s;
+}
+function hline(x,y,w,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,1);}
+function val(id,fb){const v=$(id).value.trim();return v||fb;}
+
+function parseSchedule(){
+  return ta.value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{
+    const p=l.split("|").map(s=>s.trim());
+    return {date:(p[0]||"").toUpperCase(),event:p[1]||"",city:p[2]||"",note:/qualif/i.test(p[3]||"")?"If qualified":""};
+  }).slice(0,12);
+}
+
+function drawPhoto(){
+  ctx.save(); ctx.beginPath(); ctx.rect(PX,PY,PW,PH); ctx.clip();
+  if(photo.img){
+    const iw=photo.img.naturalWidth, ih=photo.img.naturalHeight;
+    const sc=Math.max(PW/iw,PH/ih)*photo.zoom, dw=iw*sc, dh=ih*sc;
+    ctx.drawImage(photo.img, PX-(dw-PW)*photo.fx, PY-(dh-PH)*photo.fy, dw, dh);
+  } else {
+    ctx.fillStyle="#16181D"; ctx.fillRect(PX,PY,PW,PH);
+    ctx.fillStyle=MUTED; ctx.font=font(600,22,BODY); ctx.textAlign="center";
+    ctx.fillText("Add a photo",PX+PW/2,PY+PH/2); ctx.textAlign="left";
+  }
+  ctx.restore();
+}
+
+function stat(x,y,w,label,value,color){
+  ctx.fillStyle=MUTED; ctx.font=font(600,15,BODY); spaced(label.toUpperCase(),x,y+18+13,2.4);
+  fit(value,600,42,24,COND,w,0); ctx.fillStyle=color; ctx.fillText(value,x,y+18+18+6+33);
+  hline(x,y+102,w,LINE);
+}
+
+function draw(){
+  ctx.textBaseline="alphabetic"; ctx.textAlign="left";
+  ctx.fillStyle=GROUND; ctx.fillRect(0,0,W,H);
+  drawPhoto();
+  ctx.fillStyle=ACCENT; ctx.fillRect(0,0,W,8);
+  if(logoReady){const lh=66,lw=lh*logo.naturalWidth/logo.naturalHeight; ctx.drawImage(logo,80,80,lw,lh);}
+
+  const gy=202, cw=216;
+  hline(80,gy,460,LINE);
+  const num=val("num","").replace(/^#/,"");
+  stat(80,gy,cw,"Class",val("cls","----"),ACCENT);
+  const ct=currentTeam(); stat(80+cw+28,gy,cw,"Team",ct?ct.team:"Team","#FFFFFF");
+  stat(80,gy+103,cw,"Jersey",num?"#"+num:"#00","#FFFFFF");
+  if(!isYouth()) stat(80+cw+28,gy+103,cw,"Position",positionText()||"POS","#FFFFFF");
+
+  const name=val("name","First Last").toUpperCase();
+  fit(name,700,124,64,COND,920,0); ctx.fillStyle="#FFFFFF"; ctx.fillText(name,80,659);
+
+  ctx.font=font(600,18,BODY); ctx.fillStyle=ACCENT; spaced("2026–27 TOURNAMENT SCHEDULE",80,725,3.24);
+  ctx.font=font(600,15,BODY); ctx.fillStyle=MUTED; spaced("LOCATION",1000,725,2.4,"right");
+  hline(80,742,920,LINE);
+
+  const rows=parseSchedule(), rh=rows.length>10? Math.floor(500/rows.length) : 50;
+  rows.forEach((r,i)=>{
+    const y0=743+i*rh, base=y0+Math.round(rh/2)+9;
+    ctx.font=font(600,22,BODY); const cityW=ctx.measureText(r.city).width;
+    ctx.fillStyle=SOFT; ctx.textAlign="right"; ctx.fillText(r.city,1000,base); ctx.textAlign="left";
+    ctx.font=font(600,29,COND); ctx.fillStyle=ACCENT; spaced(r.date,80,base,0.58);
+    const evMax=1000-cityW-24-276;
+    ctx.font=font(600,24,BODY); let noteW=0;
+    if(r.note){ctx.save();ctx.font=font(600,14,BODY);noteW=spacedWidth(r.note.toUpperCase(),2)+14;ctx.restore();}
+    fit(r.event,600,24,16,BODY,Math.max(80,evMax-noteW),0);
+    ctx.fillStyle="#FFFFFF"; ctx.fillText(r.event,276,base);
+    if(r.note){const ew=ctx.measureText(r.event).width; ctx.font=font(600,14,BODY); ctx.fillStyle=MUTED; spaced(r.note.toUpperCase(),276+ew+14,base,2);}
+    if(i<rows.length-1) hline(80,y0+rh-1,920,ROWLINE);
+  });
+
+  hline(80,1256,920,LINE);
+  ctx.font=font(600,15,BODY); ctx.fillStyle=MUTED; const rw=spaced("COME SEE US PLAY",1000,1292,2.4,"right");
+  const email=val("email","");
+  if(email){fit(email,500,20,13,BODY,920-rw-30,0); ctx.fillStyle=SOFT; ctx.fillText(email,80,1292);}
+}
+
+["name","cls","num","email"].forEach(id=>$(id).addEventListener("input",draw));
+ta.addEventListener("input",draw);
+["zoom","fx","fy"].forEach(id=>$(id).addEventListener("input",e=>{photo[id]=parseFloat(e.target.value);draw();}));
+
+$("photo").addEventListener("change",e=>{
+  const f=e.target.files&&e.target.files[0]; if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{const im=new Image(); im.onload=()=>{
+      photo.img=im; photo.zoom=1; photo.fx=.5; photo.fy=.5;
+      $("zoom").value=1; $("fx").value=.5; $("fy").value=.5;
+      $("adjust").classList.add("on"); $("file-name").textContent=f.name; $("photo-btn-text").textContent="Change photo";
+      draw();
+    };
+    im.onerror=()=>setStatus("That file couldn’t be opened as an image. Try a JPG or PNG.",true);
+    im.src=rd.result;};
+  rd.readAsDataURL(f);
+});
+
+let drag=null;
+function toCanvas(ev){const r=canvas.getBoundingClientRect();return {x:(ev.clientX-r.left)*W/r.width,y:(ev.clientY-r.top)*H/r.height,k:W/r.width};}
+canvas.addEventListener("pointerdown",ev=>{
+  if(!photo.img)return; const p=toCanvas(ev);
+  if(p.x<PX||p.y>PY+PH)return;
+  drag={x:p.x,y:p.y,fx:photo.fx,fy:photo.fy}; canvas.setPointerCapture(ev.pointerId); canvas.classList.add("dragging");
+});
+canvas.addEventListener("pointermove",ev=>{
+  if(!drag)return; const p=toCanvas(ev);
+  const iw=photo.img.naturalWidth, ih=photo.img.naturalHeight, sc=Math.max(PW/iw,PH/ih)*photo.zoom;
+  const ox=iw*sc-PW, oy=ih*sc-PH;
+  if(ox>0)photo.fx=Math.min(1,Math.max(0,drag.fx-(p.x-drag.x)/ox));
+  if(oy>0)photo.fy=Math.min(1,Math.max(0,drag.fy-(p.y-drag.y)/oy));
+  $("fx").value=photo.fx; $("fy").value=photo.fy; draw();
+});
+function endDrag(){drag=null;canvas.classList.remove("dragging");}
+canvas.addEventListener("pointerup",endDrag); canvas.addEventListener("pointercancel",endDrag);
+
+function setStatus(t,err){const s=$("status");s.textContent=t;s.classList.toggle("err",!!err);}
+
+$("download").addEventListener("click",()=>{
+  if(!$("name").value.trim()){setStatus("Add the player’s name first.",true);$("name").focus();return;}
+  if(!currentTeam()){setStatus("Choose a team first.",true);teamSel.focus();return;}
+  if(!isYouth()&&!positionText()){setStatus("Choose a position first.",true);posSel.focus();return;}
+  const btn=$("download"); btn.disabled=true; setStatus("Preparing image…");
+  draw();
+  canvas.toBlob(blob=>{
+    if(!blob){btn.disabled=false;setStatus("The image couldn’t be created. Try again.",true);return;}
+    const slug=$("name").value.trim().replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"")||"player";
+    const filename=slug+"-2026-27-schedule.png";
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement("a");
+    link.href=url; link.download=filename;
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+    setStatus("Saved "+filename);
+    btn.disabled=false;
+  },"image/png");
+});
+
+draw();
+if(document.fonts&&document.fonts.load){
+  Promise.all([
+    document.fonts.load("700 124px 'Barlow Condensed'"),
+    document.fonts.load("600 42px 'Barlow Condensed'"),
+    document.fonts.load("600 24px 'Barlow'"),
+    document.fonts.load("500 20px 'Barlow'")
+  ]).then(draw,draw);
+  document.fonts.ready.then(draw);
+}
+})();
+</script>
+</body>
+</html>
