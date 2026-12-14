@@ -17,4 +17,3 @@ Choose a team, enter a player's name and details, add a photo, and download a 10
 Photos are picked from your own device and are not uploaded anywhere. Everything happens in your browser. You can use the controls to zoom in or out on the photo and adjust as necessary to make it fit the space.
 
 
-Contact: YOUR NAME / EMAIL
