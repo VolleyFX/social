@@ -14,19 +14,7 @@ Choose a team, enter a player's name and details, add a photo, and download a 10
 3. Add a photo and drag it to position it.
 4. Click **Download PNG**.
 
-Photos are picked from your own device and are not uploaded anywhere. Everything happens in your browser.
+Photos are picked from your own device and are not uploaded anywhere. Everything happens in your browser. You can use the controls to zoom in or out on the photo and adjust as necessary to make it fit the space.
 
-## Files
-
-- `index.html`: the home page that lists the tools
-- `schedule-post.html`: the player schedule post tool
-
-## Adding a new tool
-
-1. Add a new HTML file to this repository (for example `nationals-post.html`).
-2. Add a matching entry to the list in `index.html`.
-3. Commit the changes. The live site updates in a minute or two.
-
-## Questions
 
 Contact: YOUR NAME / EMAIL
