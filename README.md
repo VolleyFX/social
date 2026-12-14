@@ -2,7 +2,7 @@
 
 Simple web tools for making social media posts for the club. Pick a tool, fill in the details, and download an image that's ready to post.
 
-**Live site:** https://YOUR-USERNAME.github.io/REPO-NAME/
+**Live site:** https://VolleyFx.github.io/social/
 
 ## Tools
 
